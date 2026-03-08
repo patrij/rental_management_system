@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zakay Docs — Premium Rental SaaS</title>
+    
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --black: #000000;
+            --white: #ffffff;
+            --gray-50: #fafafa;
+            --gray-100: #f4f4f4;
+            --gray-200: #e8e8e8;
+            --gray-300: #d0d0d0;
+            --gray-400: #a0a0a0;
+            --gray-500: #707070;
+            --gray-900: #0c0c0c;
+            
+            --accent: #000000;
+            --font-main: 'Plus Jakarta Sans', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            
+            --sidebar-w: 300px;
+            --header-h: 72px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ── RESET ────────────────────────────────────── */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--font-main);
+            background: var(--white);
+            color: var(--black);
+            line-height: 1.6;
+            display: flex;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── SCROLL PROGRESS ──────────────────────────── */
+        #progress-bar {
+            position: fixed; top: 0; left: 0; width: 0%; height: 3px;
+            background: var(--black); z-index: 1000; transition: width 0.1s;
+        }
+
+        /* ── SIDEBAR ──────────────────────────────────── */
+        aside {
+            width: var(--sidebar-w);
+            height: 100vh;
+            background: var(--gray-50);
+            border-right: 1px solid var(--gray-200);
+            position: fixed;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+        }
+
+        .aside-header {
+            padding: 32px 24px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .brand {
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            text-decoration: none;
+            color: var(--black);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-container {
+            padding: 20px 24px;
+        }
+
+        .search-wrapper {
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 12px 10px 36px;
+            background: var(--white);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            font-family: var(--font-main);
+            font-size: 0.85rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .search-input:focus {
+            border-color: var(--black);
+            box-shadow: 0 0 0 3px rgba(0,0,0,0.05);
+        }
+
+        .search-icon {
+            position: absolute; left: 10px; top: 50%;
+            transform: translateY(-50%); color: var(--gray-400);
+        }
+
+        .nav-scroll {
+            flex: 1; overflow-y: auto; padding: 12px 24px;
+        }
+
+        .nav-label {
+            font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.1em; color: var(--gray-400); margin: 24px 0 12px;
+        }
+
+        nav ul { list-style: none; }
+        nav ul li { margin-bottom: 4px; }
+        nav ul li a {
+            text-decoration: none;
+            color: var(--gray-500);
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+
+        nav ul li a:hover, nav ul li a.active {
+            color: var(--black);
+            background: var(--gray-100);
+        }
+
+        /* ── MAIN CONTENT ─────────────────────────────── */
+        main {
+            margin-left: var(--sidebar-w);
+            flex: 1;
+            padding: 80px 10%;
+            max-width: 1300px;
+        }
+
+        section {
+            margin-bottom: 120px;
+            scroll-margin-top: 100px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease-out;
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ── TYPOGRAPHY ───────────────────────────────── */
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: var(--black);
+            color: var(--white);
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 16px;
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 800;
+            letter-spacing: -0.05em;
+            line-height: 1;
+            margin-bottom: 24px;
+        }
+
+        h2 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        h2::after {
+            content: ''; flex: 1; height: 1px; background: var(--gray-100);
+        }
+
+        h3 { font-size: 1.4rem; font-weight: 700; margin: 48px 0 16px; color: var(--gray-900); }
+
+        p { margin-bottom: 24px; color: var(--gray-500); font-size: 1.05rem; }
+
+        /* ── CARDS & GRIDS ────────────────────────────── */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin: 32px 0;
+        }
+
+        .card {
+            background: var(--white);
+            border: 1px solid var(--gray-200);
+            border-radius: 20px;
+            padding: 32px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            border-color: var(--black);
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.06);
+        }
+
+        .card-icon {
+            width: 48px; height: 48px;
+            background: var(--gray-50);
+            border-radius: 12px;
+            display: grid; place-items: center;
+            margin-bottom: 20px;
+            color: var(--black);
+        }
+
+        .card h4 { font-size: 1.1rem; font-weight: 700; margin-bottom: 12px; }
+        .card p { font-size: 0.9rem; margin-bottom: 0; line-height: 1.5; }
+
+        /* ── CODE BLOCKS ──────────────────────────────── */
+        .code-header {
+            background: var(--gray-900);
+            color: var(--gray-400);
+            padding: 12px 20px;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .copy-btn {
+            background: transparent; border: 1px solid rgba(255,255,255,0.2);
+            color: var(--white); padding: 4px 10px; border-radius: 6px;
+            font-size: 0.7rem; cursor: pointer; transition: var(--transition);
+        }
+
+        .copy-btn:hover { background: rgba(255,255,255,0.1); }
+
+        pre {
+            background: var(--black);
+            color: #e0e0e0;
+            padding: 24px;
+            border-radius: 0 0 12px 12px;
+            overflow-x: auto;
+            margin-bottom: 32px;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            line-height: 1.7;
+        }
+
+        /* ── TABLES ───────────────────────────────────── */
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--gray-200);
+            border-radius: 16px;
+            margin: 32px 0;
+        }
+
+        table {
+            width: 100%; border-collapse: collapse; font-size: 0.9rem;
+        }
+
+        th, td { padding: 18px 24px; text-align: left; }
+        th {
+            background: var(--gray-50); color: var(--gray-500);
+            font-weight: 700; text-transform: uppercase; font-size: 0.7rem;
+            letter-spacing: 0.1em; border-bottom: 1px solid var(--gray-200);
+        }
+
+        tr:not(:last-child) td { border-bottom: 1px solid var(--gray-100); }
+
+        /* ── INTERACTIVE ──────────────────────────────── */
+        .step-list { list-style: none; counter-reset: steps; }
+        .step-item {
+            display: flex; gap: 24px; margin-bottom: 40px; position: relative;
+        }
+
+        .step-item::before {
+            counter-increment: steps;
+            content: counter(steps);
+            flex-shrink: 0;
+            width: 32px; height: 32px;
+            background: var(--black); color: var(--white);
+            border-radius: 50%; display: grid; place-items: center;
+            font-weight: 800; font-size: 0.8rem;
+        }
+
+        /* ── RESPONSIVE ───────────────────────────────── */
+        @media (max-width: 1100px) {
+            aside { transform: translateX(-100%); transition: transform 0.3s; }
+            aside.open { transform: translateX(0); }
+            main { margin-left: 0; padding: 60px 5%; }
+            .menu-toggle { display: flex; }
+        }
+
+        .menu-toggle {
+            position: fixed; bottom: 24px; right: 24px;
+            width: 56px; height: 56px; background: var(--black);
+            color: var(--white); border-radius: 50%;
+            display: none; align-items: center; justify-content: center;
+            z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="progress-bar"></div>
+
+    <div class="menu-toggle" onclick="toggleMenu()">
+        <i data-lucide="menu"></i>
+    </div>
+
+    <aside id="sidebar">
+        <div class="aside-header">
+            <a href="#" class="brand">
+                <i data-lucide="shield-check" style="width: 24px;"></i>
+                ZAKAY.
+            </a>
+        </div>
+        
+        <div class="search-container">
+            <div class="search-wrapper">
+                <i data-lucide="search" class="search-icon" style="width: 16px;"></i>
+                <input type="text" class="search-input" placeholder="Search documentation..." onkeyup="searchDocs()">
+            </div>
+        </div>
+
+        <div class="nav-scroll">
+            <div class="nav-label">Getting Started</div>
+            <nav>
+                <ul>
+                    <li><a href="#introduction" class="active"><i data-lucide="home" style="width: 18px;"></i> Overview</a></li>
+                    <li><a href="#features"><i data-lucide="zap" style="width: 18px;"></i> Core Features</a></li>
+                </ul>
+            </nav>
+
+            <div class="nav-label">Technical</div>
+            <nav>
+                <ul>
+                    <li><a href="#architecture"><i data-lucide="layers" style="width: 18px;"></i> Architecture</a></li>
+                    <li><a href="#ui-design"><i data-lucide="palette" style="width: 18px;"></i> UI Design</a></li>
+                </ul>
+            </nav>
+
+            <div class="nav-label">Development</div>
+            <nav>
+                <ul>
+                    <li><a href="#integration"><i data-lucide="box" style="width: 18px;"></i> Integration</a></li>
+                    <li><a href="#usage-examples"><i data-lucide="code-2" style="width: 18px;"></i> Code Examples</a></li>
+                </ul>
+            </nav>
+        </div>
+    </aside>
+
+    <main>
+        <section id="introduction">
+            <span class="badge">V2.0 Documentation</span>
+            <h1>Peer-to-Peer Rental Infrastructure</h1>
+            <p>Zakay is a high-performance, design-centric SaaS engine for vehicle marketplaces. We provide the primitives for peer-to-peer motor and car rental, focusing on reliability, speed, and modern aesthetics.</p>
+            
+            <div class="grid">
+                <div class="card">
+                    <div class="card-icon"><i data-lucide="activity"></i></div>
+                    <h4>Real-time Sync</h4>
+                    <p>Database and PHP time-zone synchronization out of the box for precise booking windows.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon"><i data-lucide="smartphone"></i></div>
+                    <h4>Fluid Design</h4>
+                    <p>Responsive layout engine that scales gracefully from 360px up to ultra-wide displays.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="features">
+            <h2>Core Engine Features</h2>
+            <div class="grid">
+                <div class="card">
+                    <h4>Listing System</h4>
+                    <p>Advanced vehicle metadata management including multi-image support and "Main Image" indexing.</p>
+                </div>
+                <div class="card">
+                    <h4>Smart Search</h4>
+                    <p>Location-aware filtering with integrated category chips for rapid vehicle discovery.</p>
+                </div>
+                <div class="card">
+                    <h4>Dual Dashboards</h4>
+                    <p>Isolated logic for Renter (browse/book) and Owner (manage/track) personas.</p>
+                </div>
+                <div class="card">
+                    <h4>Availability Logic</h4>
+                    <p>Sophisticated calendar state management to eliminate double-booking conflicts.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="architecture">
+            <h2>System Architecture</h2>
+            <p>The Zakay platform uses a structured PHP ecosystem designed for scalability and clear separation of concerns.</p>
+            
+            <h3>Data Model</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Table Entity</th>
+                            <th>Description</th>
+                            <th>Primary Relation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>users</code></td>
+                            <td>Core identity and role management.</td>
+                            <td>-</td>
+                        </tr>
+                        <tr>
+                            <td><code>motorcycle</code></td>
+                            <td>Vehicle specifications and availability status.</td>
+                            <td><code>owner_id</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>motorcycle_images</code></td>
+                            <td>Media assets storage with "Main" flag logic.</td>
+                            <td><code>motorcycle_id</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>bookings</code></td>
+                            <td>Transaction logs and state management.</td>
+                            <td>Multi-point</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Canonical Structure</h3>
+            <div class="code-header">
+                <span>PROJECT TREE</span>
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+            <pre><code>/includes
+  ├── db.php             # PDO Connection Singleton
+  ├── config.php         # Environment Constants
+  └── session_helper.php # Auth Middleware
+/CRUD
+  ├── read.php           # Discovery Engine
+  └── booking.php        # Transaction Logic</code></pre>
+        </section>
+
+        <section id="ui-design">
+            <h2>Visual Identity</h2>
+            <p>Zakay follows a "Strict Minimal" philosophy—leveraging bold typography and a monochromatic palette to convey premium value.</p>
+            
+            <div class="grid">
+                <div class="card">
+                    <div style="height: 100px; background: #000; border-radius: 12px; margin-bottom: 16px; border: 1px solid #333;"></div>
+                    <h4>High Contrast</h4>
+                    <p>Pure Black (#000) and White (#FFF) for maximum readability and visual impact.</p>
+                </div>
+                <div class="card">
+                    <div style="height: 100px; background: #f4f4f4; border-radius: 12px; margin-bottom: 16px; border: 1px dashed #ccc; display: grid; place-items: center;">
+                        <span style="font-family: var(--font-main); font-weight: 800;">Abc</span>
+                    </div>
+                    <h4>Jakarta Sans</h4>
+                    <p>A modern, geometric sans-serif font designed for screens and high-tech SaaS interfaces.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="integration">
+            <h2>Rental Module Integration</h2>
+            <p>Integrate the Zakay rental module into your existing project with our streamlined 4-step process.</p>
+            
+            <div class="step-list">
+                <div class="step-item">
+                    <div>
+                        <h4>Asset Injection</h4>
+                        <p>Import <code>zakay-core.css</code> into your global header. This provides the entire layout grid and typography tokens.</p>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div>
+                        <h4>Environment Config</h4>
+                        <p>Update <code>includes/config.php</code> with your MySQL credentials and deployment URL.</p>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div>
+                        <h4>Database Handshake</h4>
+                        <p>Initialize the <code>dbConnect()</code> singleton in your entry point to establish the PDO connection.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="usage-examples">
+            <h2>Implementation snippets</h2>
+            
+            <h3>Secure PDO Fetch</h3>
+            <div class="code-header">
+                <span>PHP — DATABASE ACCESS</span>
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+            <pre><code>$con = dbConnect();
+$stmt = $con->prepare("SELECT * FROM motorcycle WHERE id = ?");
+$stmt->execute([$vehicleId]);
+$vehicle = $stmt->fetch();</code></pre>
+
+            <h3>Interactive Booking UI</h3>
+            <div class="code-header">
+                <span>HTML/CSS — CARD COMPONENT</span>
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+            <pre><code>&lt;div class="v-card"&gt;
+  &lt;div class="badge-available"&gt;Instant Book&lt;/div&gt;
+  &lt;img src="path.jpg" class="v-card__img"&gt;
+  &lt;div class="v-card__body"&gt;
+    &lt;h4&gt;Yamaha NMAX 155&lt;/h4&gt;
+    &lt;p&gt;P650 / day&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+        </section>
+
+        <footer style="padding: 40px 0; border-top: 1px solid var(--gray-200); text-align: center;">
+            <p style="font-size: 0.8rem; color: var(--gray-400);">&copy; 2026 Zakay Technologies. Built for speed, designed for trust.</p>
+        </footer>
+    </main>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Scroll Progress
+        window.onscroll = function() {
+            let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            let scrolled = (winScroll / height) * 100;
+            document.getElementById("progress-bar").style.width = scrolled + "%";
+            
+            // Intersection Observer substitute for nav active state
+            updateActiveNav();
+            
+            // Reveal sections
+            revealSections();
+        };
+
+        function revealSections() {
+            document.querySelectorAll('section').forEach(sec => {
+                let top = window.scrollY;
+                let offset = sec.offsetTop - 400;
+                if (top >= offset) {
+                    sec.classList.add('visible');
+                }
+            });
+        }
+        revealSections(); // Initial call
+
+        function updateActiveNav() {
+            let fromTop = window.scrollY + 120;
+            let navLinks = document.querySelectorAll('nav ul li a');
+            
+            document.querySelectorAll('section').forEach(sec => {
+                if (sec.offsetTop <= fromTop && sec.offsetTop + sec.offsetHeight > fromTop) {
+                    navLinks.forEach(link => {
+                        link.classList.remove('active');
+                        if (link.getAttribute('href').substring(1) === sec.id) {
+                            link.classList.add('active');
+                        }
+                    });
+                }
+            });
+        }
+
+        // Search Functionality
+        function searchDocs() {
+            let input = document.querySelector('.search-input').value.toLowerCase();
+            let sections = document.querySelectorAll('section');
+            
+            sections.forEach(sec => {
+                let text = sec.innerText.toLowerCase();
+                if (text.includes(input)) {
+                    sec.style.display = "block";
+                } else {
+                    sec.style.display = "none";
+                }
+            });
+        }
+
+        // Copy to Clipboard
+        function copyCode(btn) {
+            let code = btn.parentElement.nextElementSibling.innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                let original = btn.innerText;
+                btn.innerText = "Copied!";
+                btn.style.background = "#27ae60";
+                setTimeout(() => {
+                    btn.innerText = original;
+                    btn.style.background = "transparent";
+                }, 2000);
+            });
+        }
+
+        // Mobile Menu Toggle
+        function toggleMenu() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+    </script>
+</body>
+</html>
